@@ -1,0 +1,14 @@
+CREATE TABLE public.visual_tasks (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, category text NOT NULL, difficulty text NOT NULL, question text NOT NULL, correct_answer text NOT NULL, source_data jsonb NOT NULL, image_data text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT ON public.visual_tasks TO authenticated;
+GRANT ALL ON public.visual_tasks TO service_role;
+ALTER TABLE public.visual_tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own tasks" ON public.visual_tasks FOR SELECT TO authenticated USING ((select auth.uid()) = user_id);
+CREATE POLICY "Save own tasks" ON public.visual_tasks FOR INSERT TO authenticated WITH CHECK ((select auth.uid()) = user_id);
+CREATE INDEX visual_tasks_owner_created_idx ON public.visual_tasks(user_id, created_at DESC);
+CREATE TABLE public.evaluations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, task_id uuid NOT NULL REFERENCES public.visual_tasks(id), answer text NOT NULL, correct boolean NOT NULL, mode text NOT NULL CHECK (mode IN ('gemini','demo')), model text NOT NULL, duration_ms integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.evaluations TO authenticated;
+GRANT ALL ON public.evaluations TO service_role;
+ALTER TABLE public.evaluations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own evaluations" ON public.evaluations FOR SELECT TO authenticated USING ((select auth.uid()) = user_id);
+CREATE INDEX evaluations_owner_created_idx ON public.evaluations(user_id, created_at DESC);
+CREATE INDEX evaluations_task_idx ON public.evaluations(task_id);

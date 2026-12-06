@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep visual task generation and deterministic ground-truth calculation in a browser-safe domain module; canvas renders the same source data so answers never depend on an AI model.
+- Store tasks with owner-scoped RLS and insert evaluation results only after server-side owner authorization; result integrity must not depend on client-submitted correctness.
+- Use authenticated server functions for saved workspace actions and Gemini calls; public screens permit guest previews with inline sign-in for private actions.
+- Compute complete statistics in an RLS-scoped SQL function and separate manual simulations from real AI accuracy; page-sized history reads must not define dashboard totals.
+- Consume Gemini streams to completion without automatic inference replay; only image and question, never ground truth or source data, go to the model.
